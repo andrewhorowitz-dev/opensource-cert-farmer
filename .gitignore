@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+# Never commit credential or token material, or a real cert book.
+*credentials*.json
+*token*.json
+client_secret*.json
+book.json
+cert-book.json
+*.key
+*-key.pem
