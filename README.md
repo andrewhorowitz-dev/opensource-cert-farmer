@@ -1,4 +1,6 @@
 # cert-farmer
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer?ref=badge_shield)
+
 
 Harvest S/MIME signer certificates from mail you have received, and keep
 them in a **cert book** (email address → certificate) ready to export for
@@ -79,6 +81,9 @@ Surveyed and not adopted: `asn1crypto` (MIT) parses CMS well but is in
 maintenance mode and unnecessary — `cryptography` covers the whole parse.
 Exit cost if `cryptography` were ever dropped: the extractor's CMS call is
 one function; swapping in `asn1crypto` there is a small, contained change.
+
+
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer?ref=badge_large)
 
 ## License
 
