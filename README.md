@@ -1,4 +1,6 @@
 # cert-farmer
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/andrewdhorowitz-dev/opensource-cert-farmer/badge)](https://scorecard.dev/viewer/?uri=github.com/andrewdhorowitz-dev/opensource-cert-farmer) [![CI](https://github.com/andrewdhorowitz-dev/opensource-cert-farmer/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewdhorowitz-dev/opensource-cert-farmer/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/andrewdhorowitz-dev/opensource-cert-farmer)](LICENSE) [![Scorecard](https://github.com/andrewdhorowitz-dev/opensource-cert-farmer/actions/workflows/scorecard.yml/badge.svg)](https://github.com/andrewdhorowitz-dev/opensource-cert-farmer/actions/workflows/scorecard.yml)
+
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fandrewhorowitz-dev%2Fopensource-cert-farmer?ref=badge_shield)
 
 
