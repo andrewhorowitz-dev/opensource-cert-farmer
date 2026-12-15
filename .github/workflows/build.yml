@@ -26,7 +26,7 @@ jobs:
 
       - name: Install package (when installable)
         run: |
-          if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install -e .; fi
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install --only-binary :all: -e .; fi
 
       - name: Test
         run: |
