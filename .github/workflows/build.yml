@@ -1,0 +1,33 @@
+name: Build
+
+# Fleet build-check standard (python profile — fleet-kit repo-standards/):
+# a check named exactly `build` that reports on every PR. Installs the
+# package when a pyproject/setup file exists and runs the unit tests.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package (when installable)
+        run: |
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install -e .; fi
+
+      - name: Test
+        run: |
+          if [ -d tests ]; then python3 -m unittest discover -s tests; else echo "no tests directory — nothing to run"; fi
