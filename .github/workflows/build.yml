@@ -2,7 +2,10 @@ name: Build
 
 # Fleet build-check standard (python profile — fleet-kit repo-standards/):
 # a check named exactly `build` that reports on every PR. Installs the
-# package when a pyproject/setup file exists and runs the unit tests.
+# package when a pyproject/setup file exists and runs the test suite
+# (pytest when the repo provides it, unittest discovery otherwise;
+# a suite that collects zero tests fails the check — Python 3.12's
+# unittest exits 5 on zero tests, and pytest does the same).
 # Dependencies install ONLY from the repo's committed requirements.txt
 # lockfile, hash-verified (--require-hashes) and binary-only
 # (--only-binary :all:) — the pip analogue of `npm ci --ignore-scripts`.
@@ -39,4 +42,4 @@ jobs:
 
       - name: Test
         run: |
-          if [ -d tests ]; then python3 -m unittest discover -s tests; else echo "no tests directory — nothing to run"; fi
+          if [ -d tests ]; then if python3 -c "import pytest" 2>/dev/null; then python3 -m pytest -q; else python3 -m unittest discover -s tests; fi; else echo "no tests directory — nothing to run"; fi
