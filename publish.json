@@ -1,0 +1,17 @@
+{
+  "private_hosts": [],
+  "project": "Cert Farmer",
+  "public_urls": {
+    "demo": null,
+    "docs": null,
+    "interactive": null,
+    "site": null
+  },
+  "section": {
+    "blurb": "Cert Farmer \u2014 harvest S/MIME signer certificates from mail you have received and keep them in a cert book (email address \u2192 certificate), ready to export for QuillSend or any S/MIME sender.",
+    "family_visible": false,
+    "group": "projects",
+    "include": true
+  },
+  "status": "public"
+}
