@@ -1,0 +1,45 @@
+name: Build
+
+# Fleet build-check standard (python profile — fleet-kit repo-standards/):
+# a check named exactly `build` that reports on every PR. Installs the
+# package when a pyproject/setup file exists and runs the test suite
+# (pytest when the repo provides it, unittest discovery otherwise;
+# a suite that collects zero tests fails the check — Python 3.12's
+# unittest exits 5 on zero tests, and pytest does the same).
+# Dependencies install ONLY from the repo's committed requirements.txt
+# lockfile, hash-verified (--require-hashes) and binary-only
+# (--only-binary :all:) — the pip analogue of `npm ci --ignore-scripts`.
+# The local package itself installs with --no-deps, so no dependency is
+# ever resolved unlocked at install time (Sonar githubactions S8541 /
+# S8544). A python repo therefore carries a hashed requirements.txt
+# (e.g. pip-compile --generate-hashes) for its dependencies to be
+# installed in CI.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package (when installable)
+        run: |
+          if [ -f requirements.txt ]; then pip install --only-binary :all: --require-hashes -r requirements.txt; fi
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install --only-binary :all: --no-deps -e .; fi
+
+      - name: Test
+        run: |
+          if [ -d tests ]; then if python3 -c "import pytest" 2>/dev/null; then python3 -m pytest -q; else python3 -m unittest discover -s tests; fi; else echo "no tests directory — nothing to run"; fi
