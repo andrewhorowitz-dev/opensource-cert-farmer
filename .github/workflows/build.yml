@@ -14,10 +14,21 @@ name: Build
 # S8544). A python repo therefore carries a hashed requirements.txt
 # (e.g. pip-compile --generate-hashes) for its dependencies to be
 # installed in CI.
+#
+# Non-functional changes (Andrew, Dec 22, 2026): the build job always
+# runs and reports the `build` check, but a dorny/paths-filter step
+# gates the work steps — a change touching only non-functional files
+# (Markdown, docs/, LICENSE*, .gitignore, CODEOWNERS, GitHub issue/PR
+# templates) passes the check without running the build. The shared
+# `functional` filter is defined by exclusion under predicate-
+# quantifier 'every': a file counts only if it matches '**' and none
+# of the '!' exclusions. (Under the default 'some' quantifier a '!'
+# pattern is itself a match for everything it does not name, so the
+# filter would always come out true.)
 
-# Concurrency (Dec 16, 2026): one run of this workflow per ref at a
-# time — a new PR head cancels the stale head's run instead of letting
-# both run to completion and burn runner minutes.
+# Concurrency (fleet standard, Dec 16, 2026): one run of this workflow
+# per ref at a time — a new PR head cancels the stale head's run instead
+# of letting both run to completion.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -29,6 +40,8 @@ on:
 
 permissions:
   contents: read
+  # paths-filter lists a pull request's changed files through the API.
+  pull-requests: read
 
 jobs:
   build:
@@ -37,16 +50,39 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v5
 
+      - name: Detect functional changes
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: 'every'
+          filters: |
+            functional:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+              - '!LICENSE*'
+              - '!.gitignore'
+              - '!**/CODEOWNERS'
+              - '!.github/ISSUE_TEMPLATE/**'
+              - '!.github/pull_request_template.md'
+
+      - name: Note a non-functional change
+        if: steps.filter.outputs.functional != 'true'
+        run: echo "Non-functional files only — build steps skipped; this check still reports."
+
       - name: Set up Python
-        uses: actions/setup-python@v5
+        if: steps.filter.outputs.functional == 'true'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Install package (when installable)
+        if: steps.filter.outputs.functional == 'true'
         run: |
           if [ -f requirements.txt ]; then pip install --only-binary :all: --require-hashes -r requirements.txt; fi
           if [ -f pyproject.toml ] || [ -f setup.py ]; then pip install --only-binary :all: --no-deps -e .; fi
 
       - name: Test
+        if: steps.filter.outputs.functional == 'true'
         run: |
           if [ -d tests ]; then if python3 -c "import pytest" 2>/dev/null; then python3 -m pytest -q; else python3 -m unittest discover -s tests; fi; else echo "no tests directory — nothing to run"; fi
